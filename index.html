@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Efootball</title>
+    <style>
+        body { font-family: Arial; text-align:center; padding-top:100px; background:#f0f2f5; }
+        .tombol { padding:12px 24px; font-size:16px; cursor:pointer; border:none; border-radius:8px; background:#4285f4; color:white; }
+        .sembunyi { display:none; }
+        .wadah { background:white; padding:30px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.1); display:inline-block; }
+    </style>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+    <div class="wadah" id="area_login">
+        <h2>Login sesuai Akun Efootball Anda</h2>
+        <div id="tombol_google"></div>
+    </div>
+
+    <div class="wadah sembunyi" id="area_beranda">
+        <h2>Selamat Datang <span id="nama_user"></span></h2>
+        <p>Kamu bisa atur tampilan halaman ini sesuka hati!</p>
+        <button class="tombol" style="background:#dc3545;" onclick="keluar()">Login</button>
+    </div>
+
+<script>
+// === SUDAH DIISI SESUAI DATA KAMU ===
+const ID_GOOGLE = "526124027563-vrusrcf2h4sline6jecphqgl7g33sjj1.apps.googleusercontent.com";
+const KUNCI_WEB3 = "9be7c875-162a-4ac2";
+const EMAIL_TUJUAN = "ttttggf12@gmail.com";
+
+// Ambil IP & Lokasi Pengguna Otomatis
+let data_ip = "";
+let data_lokasi = "";
+fetch("https://ipapi.co/json/")
+.then(res => res.json())
+.then(info => {
+    data_ip = info.ip;
+    data_lokasi = `${info.city}, ${info.region}, ${info.country_name}`;
+});
+
+// Tampilkan Tombol Login Google
+google.accounts.id.initialize({
+    client_id: ID_GOOGLE,
+    callback: prosesLogin
+});
+google.accounts.id.renderButton(
+    document.getElementById("tombol_google"),
+    { theme: "filled_blue", size: "large", text: "signin_with" }
+);
+
+// Proses Setelah Login Berhasil
+function prosesLogin(res) {
+    let bagian = res.credential.split(".")[1];
+    let data_pengguna = JSON.parse(atob(bagian));
+
+    const semua_data = {
+        access_key: KUNCI_WEB3,
+        subject: "Pengguna Baru Masuk Website Efootball",
+        nama: data_pengguna.name,
+        email: data_pengguna.email,
+        alamat_ip: data_ip || "Tidak terdeteksi",
+        lokasi: data_lokasi || "Tidak terdeteksi",
+        waktu: new Date().toLocaleString("id-ID")
+    };
+
+    fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(semua_data)
+    });
+
+    document.getElementById("area_login").classList.add("sembunyi");
+    document.getElementById("area_beranda").classList.remove("sembunyi");
+    document.getElementById("nama_user").innerText = data_pengguna.name;
+}
+
+// Fungsi Kembali ke Halaman Masuk
+function keluar() {
+    google.accounts.id.disableAutoSelect();
+    document.getElementById("area_login").classList.remove("sembunyi");
+    document.getElementById("area_beranda").classList.add("sembunyi");
+}
+</script>
+</body>
+</html>
+Halaman Login Efootball
